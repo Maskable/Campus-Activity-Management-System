@@ -1,0 +1,187 @@
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+
+#define MAX 100
+
+struct Record {
+    int id;
+    char name[50];
+    char club[50];
+    char event[50];
+    char status[20];
+};
+
+struct Record r[MAX];
+int n = 0;
+
+/* ---------- FILE SAVE ---------- */
+void saveToFile() {
+    FILE *fp = fopen("records.txt", "w");
+    for(int i = 0; i < n; i++) {
+        fprintf(fp, "%d %s %s %s %s\n",
+                r[i].id,
+                r[i].name,
+                r[i].club,
+                r[i].event,
+                r[i].status);
+    }
+    fclose(fp);
+}
+
+/* ---------- LOAD FILE ---------- */
+void loadFromFile() {
+    FILE *fp = fopen("records.txt", "r");
+    if(fp == NULL) return;
+
+    while(fscanf(fp, "%d %s %s %s %s",
+          &r[n].id,
+          r[n].name,
+          r[n].club,
+          r[n].event,
+          r[n].status) != EOF) {
+        n++;
+    }
+    fclose(fp);
+}
+
+/* ---------- ADD ---------- */
+void add() {
+    printf("Enter ID: ");
+    scanf("%d", &r[n].id);
+
+    printf("Enter Name: ");
+    scanf("%s", r[n].name);
+
+    printf("Enter Club: ");
+    scanf("%s", r[n].club);
+
+    printf("Enter Event: ");
+    scanf("%s", r[n].event);
+
+    strcpy(r[n].status, "Pending");
+
+    n++;
+    saveToFile();
+}
+
+/* ---------- VIEW ---------- */
+void view() {
+    for(int i = 0; i < n; i++) {
+        printf("\nID: %d\nName: %s\nClub: %s\nEvent: %s\nStatus: %s\n",
+               r[i].id, r[i].name, r[i].club, r[i].event, r[i].status);
+    }
+}
+
+/* ---------- SEARCH ---------- */
+void search() {
+    char key[50];
+    printf("Enter name or first letter: ");
+    scanf("%s", key);
+
+    for(int i = 0; i < n; i++) {
+        if(r[i].name[0] == key[0] || strstr(r[i].name, key)) {
+            printf("\n[%d] %s %s %s %s\n",
+                   r[i].id, r[i].name, r[i].club, r[i].event, r[i].status);
+        }
+    }
+}
+
+/* ---------- EDIT ---------- */
+void edit() {
+    int id, found = -1;
+    printf("Enter ID to edit: ");
+    scanf("%d", &id);
+
+    for(int i = 0; i < n; i++) {
+        if(r[i].id == id) {
+            found = i;
+            break;
+        }
+    }
+
+    if(found == -1) {
+        printf("Not found!\n");
+        return;
+    }
+
+    printf("Enter new name: ");
+    scanf("%s", r[found].name);
+
+    printf("Enter new club: ");
+    scanf("%s", r[found].club);
+
+    printf("Enter new event: ");
+    scanf("%s", r[found].event);
+
+    printf("Enter status: ");
+    scanf("%s", r[found].status);
+
+    saveToFile();
+}
+
+/* ---------- DELETE ---------- */
+void deleteRecord() {
+    char key[50];
+    printf("Enter partial name: ");
+    scanf("%s", key);
+
+    for(int i = 0; i < n; i++) {
+        if(strstr(r[i].name, key)) {
+            printf("Deleting: %s\n", r[i].name);
+
+            for(int j = i; j < n-1; j++) {
+                r[j] = r[j+1];
+            }
+            n--;
+            break;
+        }
+    }
+
+    saveToFile();
+}
+
+/* ---------- LOGIN ---------- */
+int login() {
+    char u[20], p[20];
+
+    printf("Username: ");
+    scanf("%s", u);
+
+    printf("Password: ");
+    scanf("%s", p);
+
+    if(strcmp(u, "admin") == 0 && strcmp(p, "1234") == 0)
+        return 1;
+
+    return 0;
+}
+
+/* ---------- MAIN ---------- */
+int main() {
+    if(!login()) {
+        printf("Access Denied!\n");
+        return 0;
+    }
+
+    loadFromFile();
+
+    int choice;
+
+    while(1) {
+        printf("\n\n1.Add\n2.View\n3.Search\n4.Edit\n5.Delete\n6.Exit\n");
+        printf("Enter choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1: add(); break;
+            case 2: view(); break;
+            case 3: search(); break;
+            case 4: edit(); break;
+            case 5: deleteRecord(); break;
+            case 6: exit(0);
+        }
+    }
+
+    return 0;
+}
